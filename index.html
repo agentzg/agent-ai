@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AGENT — your assistant, on your own computer</title>
+<meta name="description" content="AGENT is a voice assistant that runs on your Windows PC: it talks, controls your computer, your smart home and your phone remote. Your data stays yours.">
+<meta name="theme-color" content="#02030a">
+<meta property="og:title" content="AGENT — your assistant, on your own computer">
+<meta property="og:description" content="Talk to it, it does things on your PC. Private by default, extensible with plugins.">
+<meta property="og:image" content="assets/agent-icon.png">
+<link rel="icon" href="assets/agent-icon-180.png">
+<link rel="apple-touch-icon" href="assets/agent-icon-180.png">
+<style>
+  :root{
+    --bg:#02030a; --panel:#060a15; --panel2:#080d1b; --border:#161f33; --border-b:#26364f;
+    --pri:#6fb2ff; --pri-dim:#3f74b8; --pri-gho:#0a1526; --acc:#ff9a4a; --acc2:#ffc46b;
+    --green:#7fe3b0; --red:#ff8a9a; --text:#e8ecff; --dim:#8f98bd; --med:#aeb6d6; --white:#f6f8ff;
+    --mono:'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); background:
+      radial-gradient(1100px 560px at 50% -10%, rgba(111,178,255,.13), transparent 62%),
+      radial-gradient(800px 420px at 100% 30%, rgba(255,154,74,.05), transparent 60%),
+      var(--bg);
+    font-family:'Segoe UI','Segoe UI Variable Text',Inter,'SF Pro Text','Helvetica Neue',sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--pri); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 22px}
+  header{
+    position:sticky; top:0; z-index:20; backdrop-filter:blur(14px);
+    background:rgba(2,3,10,.72); border-bottom:1px solid rgba(22,31,51,.7);
+  }
+  header .wrap{display:flex; align-items:center; gap:14px; height:62px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:4px; color:var(--white)}
+  .brand img{width:28px; height:28px; border-radius:7px}
+  .brand span em{color:var(--pri); font-style:normal}
+  nav{margin-left:auto; display:flex; align-items:center; gap:22px; font-size:14px}
+  nav a{color:var(--med)}
+  nav a:hover{color:var(--text); text-decoration:none}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 20px; border-radius:9px; font-weight:700; font-size:14px;
+    border:1px solid var(--border-b); color:var(--text); background:transparent;
+    cursor:pointer; transition:border-color .15s, background .15s, transform .1s;
+  }
+  .btn:hover{text-decoration:none; border-color:var(--pri-dim)}
+  .btn.primary{background:linear-gradient(180deg,#1a3a63,#12264a); border-color:#2f5f9e; color:#eaf3ff;
+    box-shadow:0 10px 30px rgba(63,116,184,.25), inset 0 1px 0 rgba(255,255,255,.08)}
+  .btn.primary:hover{background:linear-gradient(180deg,#22497b,#16305c); border-color:var(--pri)}
+  .btn.small{padding:8px 14px; font-size:13px}
+  .nav-dl{display:inline-flex}
+  @media (max-width:760px){ nav a:not(.nav-dl){display:none} header .wrap{height:56px} }
+
+  /* hero */
+  .hero{padding:76px 0 34px; text-align:center}
+  .kicker{font-size:11px; letter-spacing:3px; color:var(--dim); text-transform:uppercase; margin-bottom:14px}
+  h1{font-size:clamp(32px,5.2vw,54px); line-height:1.1; margin:0 0 16px; letter-spacing:-.5px; color:var(--white)}
+  h1 em{font-style:normal; color:var(--pri)}
+  .lead{font-size:clamp(15px,2vw,18px); color:var(--med); max-width:640px; margin:0 auto 26px}
+  .cta{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+  .fine{font-size:12.5px; color:var(--dim); margin-top:14px}
+  .hero-art{margin:44px auto 0; max-width:760px; position:relative}
+  .hud{
+    border:1px solid var(--border); border-radius:16px; background:
+      radial-gradient(600px 220px at 50% 0%, rgba(111,178,255,.12), transparent 70%),
+      linear-gradient(180deg, rgba(8,13,27,.95), rgba(4,6,13,.95));
+    box-shadow:0 40px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+    padding:22px; text-align:left;
+  }
+  .hud .bar{display:flex; align-items:center; gap:8px; font-size:10.5px; letter-spacing:2px; color:var(--dim); text-transform:uppercase}
+  .hud .dot{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green)}
+  .orb{
+    width:118px; height:118px; margin:26px auto 22px; border-radius:50%;
+    background:radial-gradient(circle at 50% 45%, #dff0ff 0%, #8ec5ff 22%, #4d8fe0 45%, rgba(23,57,110,.6) 68%, rgba(10,21,38,0) 74%);
+    box-shadow:0 0 70px rgba(111,178,255,.45), 0 0 18px rgba(111,178,255,.6); animation:pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1); opacity:.95}50%{transform:scale(1.05); opacity:1}}
+  .hud .said{font-size:14.5px; color:var(--text); text-align:center; max-width:520px; margin:0 auto}
+  .hud .said b{color:var(--pri); font-weight:600}
+  .hud .chips{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:20px}
+  .chip{font-size:11px; letter-spacing:1px; color:var(--med); border:1px solid var(--border); border-radius:999px; padding:5px 11px; background:rgba(8,13,27,.6)}
+  .chip.good{color:var(--green); border-color:rgba(127,227,176,.3)}
+  @media (prefers-reduced-motion:reduce){ .orb{animation:none} }
+
+  /* sections */
+  section{padding:64px 0}
+  .sec-head{text-align:center; max-width:640px; margin:0 auto 34px}
+  .sec-head .kicker{margin-bottom:8px}
+  h2{font-size:clamp(24px,3.4vw,34px); margin:0 0 10px; color:var(--white); letter-spacing:-.3px}
+  .sec-head p{color:var(--med); margin:0; font-size:15px}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  @media (max-width:860px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:560px){ .grid{grid-template-columns:1fr} }
+  .card{
+    border:1px solid var(--border); border-radius:13px; padding:20px 18px; background:linear-gradient(180deg,rgba(8,13,27,.8),rgba(6,10,21,.8));
+    transition:border-color .15s, transform .15s;
+  }
+  .card:hover{border-color:var(--border-b); transform:translateY(-1px)}
+  .card .ico{font-size:21px; margin-bottom:10px; display:block}
+  .card h3{margin:0 0 6px; font-size:15.5px; color:var(--white)}
+  .card p{margin:0; font-size:13.5px; color:var(--med)}
+  .card .tagline{display:inline-block; margin-top:10px; font-size:11px; letter-spacing:1px; color:var(--pri); border:1px solid var(--pri-dim); border-radius:999px; padding:2px 8px}
+
+  .split{display:grid; grid-template-columns:1.05fr .95fr; gap:34px; align-items:center}
+  @media (max-width:860px){ .split{grid-template-columns:1fr; gap:24px} }
+  .split h2{text-align:left}
+  .split p{color:var(--med); font-size:15px}
+  .split ul{margin:14px 0 0; padding:0; list-style:none}
+  .split li{padding:7px 0 7px 26px; position:relative; color:var(--med); font-size:14px}
+  .split li::before{content:"✓"; position:absolute; left:2px; color:var(--green); font-weight:700}
+  .phone{
+    width:min(300px,100%); margin:0 auto; aspect-ratio:9/18.5; border-radius:34px; border:1px solid var(--border-b);
+    background:linear-gradient(180deg,#0a1120,#050810); box-shadow:0 30px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+    padding:16px; display:flex; flex-direction:column; gap:10px;
+  }
+  .phone .pbar{display:flex; align-items:center; gap:6px; font-size:9.5px; letter-spacing:1.5px; color:var(--dim); text-transform:uppercase}
+  .phone .pill{margin-left:auto; font-size:9px; letter-spacing:1px; color:var(--green); border:1px solid rgba(127,227,176,.35); border-radius:999px; padding:2px 7px}
+  .phone .bubble{border:1px solid var(--border); border-radius:11px; padding:9px 11px; font-size:11.5px; color:var(--med); background:var(--panel2)}
+  .phone .bubble.me{margin-left:34px; border-color:var(--pri-dim); color:var(--text); background:var(--pri-gho)}
+  .phone .bubble.ai{margin-right:26px}
+  .phone .inputrow{margin-top:auto; display:flex; gap:6px}
+  .phone .inputrow .box{flex:1; height:34px; border:1px solid var(--border); border-radius:9px; background:#000d12; display:flex; align-items:center; padding:0 10px; font-size:11px; color:var(--dim)}
+  .phone .inputrow .go{width:34px; height:34px; border-radius:9px; background:var(--pri-gho); border:1px solid var(--pri-dim); display:flex; align-items:center; justify-content:center; color:var(--pri)}
+
+  .privacy{background:linear-gradient(180deg,rgba(10,21,38,.5),transparent); border-top:1px solid var(--border); border-bottom:1px solid var(--border)}
+  .privacy .grid{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:860px){ .privacy .grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .privacy .grid{grid-template-columns:1fr} }
+  .stat{text-align:center; padding:6px}
+  .stat .n{font-size:20px; color:var(--pri); font-weight:800; letter-spacing:.5px}
+  .stat .t{font-size:12.5px; color:var(--dim); margin-top:3px}
+
+  .price{display:grid; grid-template-columns:1fr 1fr; gap:16px; max-width:860px; margin:0 auto}
+  @media (max-width:720px){ .price{grid-template-columns:1fr} }
+  .plan{border:1px solid var(--border); border-radius:14px; padding:24px; background:linear-gradient(180deg,rgba(8,13,27,.8),rgba(6,10,21,.85))}
+  .plan.featured{border-color:var(--pri-dim); box-shadow:0 0 0 1px rgba(111,178,255,.18) inset, 0 20px 60px rgba(63,116,184,.12)}
+  .plan .name{font-size:12px; letter-spacing:2.5px; color:var(--dim); text-transform:uppercase}
+  .plan .amount{font-size:34px; font-weight:800; color:var(--white); margin:8px 0 2px}
+  .plan .amount small{font-size:13px; color:var(--dim); font-weight:500}
+  .plan ul{list-style:none; margin:16px 0 20px; padding:0}
+  .plan li{padding:5px 0 5px 24px; position:relative; font-size:13.5px; color:var(--med)}
+  .plan li::before{content:"✓"; position:absolute; left:0; color:var(--green); font-weight:700}
+  .plan li.no{color:var(--dim)}
+  .plan li.no::before{content:"—"; color:var(--dim)}
+
+  .faq{max-width:760px; margin:0 auto}
+  details{border:1px solid var(--border); border-radius:11px; padding:0 16px; margin-bottom:10px; background:rgba(8,13,27,.6)}
+  details[open]{border-color:var(--border-b)}
+  summary{cursor:pointer; list-style:none; padding:14px 0; font-weight:600; color:var(--text); display:flex; align-items:center; gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+"; margin-left:auto; color:var(--pri); font-weight:400; font-size:18px}
+  details[open] summary::after{content:"–"}
+  details p{margin:0 0 14px; color:var(--med); font-size:14px}
+  details code{font-family:var(--mono); font-size:12.5px; color:var(--acc2); background:rgba(255,196,107,.07); padding:1px 5px; border-radius:4px}
+
+  .warning{border:1px solid rgba(255,196,107,.3); background:rgba(255,154,74,.06); border-radius:12px; padding:16px 18px; margin-top:18px; font-size:13.5px; color:var(--med)}
+  .warning b{color:var(--acc2)}
+
+  .download-box{max-width:720px; margin:0 auto; text-align:center; border:1px solid var(--border); border-radius:16px; padding:30px 24px;
+    background:radial-gradient(500px 200px at 50% 0%, rgba(111,178,255,.10), transparent 70%), linear-gradient(180deg,rgba(8,13,27,.9),rgba(4,6,13,.9))}
+  .download-box .os{font-size:12px; letter-spacing:2px; color:var(--dim); text-transform:uppercase}
+  .download-box .req{margin-top:12px; font-size:12.5px; color:var(--dim)}
+
+  footer{border-top:1px solid var(--border); padding:34px 0 44px; color:var(--dim); font-size:13px}
+  footer .wrap{display:flex; gap:18px; flex-wrap:wrap; align-items:center}
+  footer .brand{font-size:13px; letter-spacing:3px}
+  footer .brand img{width:22px; height:22px}
+  footer .links{margin-left:auto; display:flex; gap:18px; flex-wrap:wrap}
+  footer a{color:var(--dim)}
+  footer a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="AGENT home"><img src="assets/agent-icon.png" alt=""><span><em>A</em>GENT</span></a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#remote">Phone remote</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn primary small nav-dl" href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">ZGHONDI INDUSTRY · WINDOWS</p>
+      <h1>Your own <em>AGENT</em>.<br>On your computer, not in a cloud.</h1>
+      <p class="lead">Talk to it like a person. It answers out loud, controls your PC, your smart home
+        and your phone remote — and keeps everything it learns on your machine.</p>
+      <div class="cta">
+        <a class="btn primary" href="#download">Download for Windows</a>
+        <a class="btn" href="#features">See what it does</a>
+      </div>
+      <p class="fine">Windows 10 / 11 · no administrator needed · updates built in</p>
+
+      <div class="hero-art">
+        <div class="hud" aria-hidden="true">
+          <div class="bar"><span class="dot"></span> AGENT · LISTENING <span style="margin-left:auto">LOCAL</span></div>
+          <div class="orb"></div>
+          <p class="said">“<b>AGENT</b>, what's my disk space looking like?”<br>
+            “You have 214 GB free, sir. Chrome is the biggest thing on it.”</p>
+          <div class="chips">
+            <span class="chip good">PRIVATE BY DEFAULT</span>
+            <span class="chip">VOICE</span><span class="chip">TOOLS</span><span class="chip">PLUGINS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">WHAT IT DOES</p>
+        <h2>One assistant for the whole computer</h2>
+        <p>It listens, it decides, and it actually does the thing — not just talks about it.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><span class="ico">🎙</span><h3>Talk naturally</h3><p>Wake it with a phrase, speak normally, interrupt it mid-answer. Hands-free.</p></div>
+        <div class="card"><span class="ico">🖥</span><h3>Controls your PC</h3><p>Apps, files, volume, windows, screenshots, typing, WiFi, search and more.</p></div>
+        <div class="card"><span class="ico">💡</span><h3>Smart home</h3><p>Lights and plugs through Home Assistant, Hue, LIFX or Govee: “make the desk warm white”.</p></div>
+        <div class="card"><span class="ico">📱</span><h3>Phone remote</h3><p>Chat, speak and upload from your phone over Wi-Fi — or from anywhere with Tailscale.</p></div>
+        <div class="card"><span class="ico">🧩</span><h3>Plugins</h3><p>Radio, streams, games, weather, documents, Excel, quizzes, smart home… and ones you build.</p></div>
+        <div class="card"><span class="ico">🧠</span><h3>Remembers you</h3><p>Long-term memory across conversations, stored locally, yours to inspect and clear.</p></div>
+        <div class="card"><span class="ico">🔒</span><h3>Private by default</h3><p>Nothing leaves your PC unless you pick a cloud model. Bring your own API key.</p></div>
+        <div class="card"><span class="ico">♾️</span><h3>Any engine</h3><p>Gemini Live out of the box; or Ollama, LM Studio, Whisper, Piper and others.</p></div>
+        <div class="card"><span class="ico">👤</span><h3>Face ID &amp; PIN</h3><p>Unlock the assistant with your face or a PIN. Free, built in, optional.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="remote">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">PHONE REMOTE</p>
+        <h2>Your assistant, in your pocket</h2>
+        <p>AGENT runs a small server on your PC and shows a QR code. Scan it once and your phone
+          becomes a remote: live chat, voice, file uploads, and the same conversation.</p>
+        <ul>
+          <li>Works on your home Wi-Fi with no setup</li>
+          <li>Works from anywhere over Tailscale, with a trusted HTTPS address</li>
+          <li>Install it to your home screen like a normal app (iPhone &amp; Android)</li>
+          <li>Paired phones stay paired after a restart</li>
+        </ul>
+        <p style="font-size:13px;color:var(--dim)">Open <b>REMOTE CONTROL</b> in the app to get the QR code.</p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="pbar">AGENT <span class="pill">● CONNECTED</span></div>
+        <div class="bubble me">hello from the couch</div>
+        <div class="bubble ai">Remote session active. What can I do for you?</div>
+        <div class="bubble me">turn the living room lights down to 20%</div>
+        <div class="bubble ai">Done — living room at 20%.</div>
+        <div class="inputrow"><div class="box">Message AGENT…</div><div class="go">➤</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy" class="privacy">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">PRIVACY</p>
+        <h2>Your computer is the server</h2>
+        <p>There is no AGENT account and no AGENT cloud storing your conversations.</p>
+      </div>
+      <div class="grid">
+        <div class="stat"><div class="n">On-device</div><div class="t">Memory, history and settings live in your user folder</div></div>
+        <div class="stat"><div class="n">Your keys</div><div class="t">API keys are yours and never shown again after saving</div></div>
+        <div class="stat"><div class="n">Optional cloud</div><div class="t">Only when you choose a cloud model, and only what you send</div></div>
+        <div class="stat"><div class="n">Signed updates</div><div class="t">Updates are verified before they touch your install</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">PRICING</p>
+        <h2>Free to start. Premium when you need the big stuff.</h2>
+        <p>No subscription is needed to use the assistant itself.</p>
+      </div>
+      <div class="price">
+        <div class="plan">
+          <div class="name">FREE</div>
+          <div class="amount">$0</div>
+          <ul>
+            <li>The assistant, voice and text</li>
+            <li>PC control, memory, phone pairing basics</li>
+            <li>Face ID &amp; PIN lock</li>
+            <li>Core plugins</li>
+            <li class="no">Plugin Forge</li>
+            <li class="no">Hard plugins &amp; live panels</li>
+          </ul>
+          <a class="btn" style="width:100%" href="#download">Download free</a>
+        </div>
+        <div class="plan featured">
+          <div class="name">PREMIUM</div>
+          <div class="amount">Soon <small>· one-time or yearly</small></div>
+          <ul>
+            <li>Everything in Free</li>
+            <li>Plugin Forge: build your own plugins</li>
+            <li>Phone / Telegram remote</li>
+            <li>Holo Desk, routines, live panels</li>
+            <li>Beta channel</li>
+            <li>Priority fixes</li>
+          </ul>
+          <a class="btn primary" style="width:100%" href="#download">Try it free for 14 days</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="download-box">
+        <p class="os">WINDOWS 10 / 11 · 64-BIT</p>
+        <h2 style="margin:8px 0 6px">Install AGENT</h2>
+        <p style="color:var(--med);margin:0 0 20px">Per-user install, no administrator prompt, updates built in.</p>
+        <a class="btn primary" style="min-width:260px" href="https://github.com/agenzg/agent-ai/releases/download/v1.0.4/AGENT-Setup-1.0.4.exe">Download AGENT 1.0.4</a>
+        <p class="req">~280 MB download · needs a Gemini API key (free tier available) or a local model</p>
+        <div class="warning" style="text-align:left">
+          <b>Windows may warn you.</b> The app is not signed with a paid code-signing certificate yet,
+          so SmartScreen can say “unknown publisher”. If you trust it:
+          <b>More info → Run anyway</b>. Updates are still cryptographically signed and verified.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">QUESTIONS</p>
+        <h2>Before you install</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Do I need an API key?</summary>
+          <p>Yes for the default engine: AGENT uses <b>Gemini Live</b>, and you bring your own key from
+            <a href="https://aistudio.google.com" target="_blank" rel="noreferrer">aistudio.google.com</a>
+            (there is a free tier). You can also run it with a local engine like Ollama, with no key at all.</p>
+        </details>
+        <details>
+          <summary>Does it work offline?</summary>
+          <p>The assistant can, if you configure local models (Whisper for hearing, Ollama for thinking,
+            Piper for speaking). Cloud models need the internet. The phone remote works on your local network
+            without internet.</p>
+        </details>
+        <details>
+          <summary>Why does Windows warn me when I install?</summary>
+          <p>Code-signing certificates cost money and this release doesn't have one yet. Click
+            <b>More info → Run anyway</b>. The app's own updates are separately signed and checked before
+            anything is replaced.</p>
+        </details>
+        <details>
+          <summary>Is my data sent anywhere?</summary>
+          <p>Not by AGENT itself. Your memory, history and settings stay in your Windows user folder. What you
+            say goes to the model you chose (Gemini, or your local model) like any chat app.</p>
+        </details>
+        <details>
+          <summary>How do updates work?</summary>
+          <p>In the app: <b>ACCOUNT &amp; UPDATES → CHECK FOR UPDATES</b>. New versions are signed by the
+            publisher and verified before installing; your settings, memory and license are kept.</p>
+        </details>
+        <details>
+          <summary>What do I need to run it?</summary>
+          <p>Windows 10 or 11, 64-bit, about 1 GB of disk space, a microphone and speakers. No admin rights,
+            no Python install needed.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="assets/agent-icon.png" alt=""><span><em>A</em>GENT</span></span>
+    <span>© 2026 ZGHONDI INDUSTRY</span>
+    <span class="links">
+      <a href="#download">Download</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="mailto:zghondirahamou@gmail.com">Contact</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
